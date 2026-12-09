@@ -7,16 +7,26 @@ function productionCredential(projectId: string) {
   const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
   if (serviceAccountJson) {
     try {
-      const serviceAccount = JSON.parse(serviceAccountJson) as { project_id?: string; client_email?: string; private_key?: string };
-      if (serviceAccount.client_email && serviceAccount.private_key) {
+      const parsed = JSON.parse(serviceAccountJson) as {
+        project_id?: string;
+        projectId?: string;
+        client_email?: string;
+        clientEmail?: string;
+        private_key?: string;
+        privateKey?: string;
+      };
+      const clientEmail = parsed.client_email || parsed.clientEmail;
+      const privateKey = parsed.private_key || parsed.privateKey;
+      if (clientEmail && privateKey) {
         return cert({
-          projectId: serviceAccount.project_id || projectId,
-          clientEmail: serviceAccount.client_email,
-          privateKey: serviceAccount.private_key.replace(/\\n/g, '\n'),
+          projectId: parsed.project_id || parsed.projectId || projectId,
+          clientEmail,
+          privateKey: privateKey.replace(/\\n/g, '\n'),
         });
       }
+      throw new Error('Missing service-account credentials.');
     } catch {
-      throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is invalid.');
+      throw new Error('The hosted Firebase account configuration is invalid.');
     }
   }
 

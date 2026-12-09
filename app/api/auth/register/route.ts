@@ -26,6 +26,9 @@ export async function POST(request: Request) {
         return jsonError(new AppError(503, 'INTERNAL_ERROR', 'Account services are temporarily unavailable. Please try again shortly.'));
       }
     }
+    if (error instanceof Error && (error.message.includes('FIREBASE_PROJECT_ID') || error.message.includes('Firebase account configuration'))) {
+      return jsonError(new AppError(503, 'INTERNAL_ERROR', 'Account services are temporarily unavailable. Please try again shortly.'));
+    }
     return jsonError(error);
   }
 }
