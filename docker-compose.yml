@@ -1,0 +1,11 @@
+services:
+  firebase-emulators:
+    image: node:20-alpine
+    working_dir: /workspace
+    command: sh -c "npx --yes firebase-tools emulators:start --project relay-dev --only auth,firestore --config firebase.json"
+    ports:
+      - "9099:9099"
+      - "8080:8080"
+      - "4000:4000"
+    volumes:
+      - ./:/workspace

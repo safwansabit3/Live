@@ -1,0 +1,35 @@
+{
+  "openapi": "3.0.3",
+  "info": { "title": "Relay Live Room API", "version": "1.0.0", "description": "Authenticated API for Firebase-backed rooms, signaling, chat, reactions, and presence." },
+  "servers": [{ "url": "/api" }],
+  "components": {
+    "securitySchemes": { "firebaseBearer": { "type": "http", "scheme": "bearer", "bearerFormat": "Firebase ID token" } },
+    "schemas": {
+      "ErrorResponse": { "type": "object", "required": ["error"], "properties": { "error": { "type": "object", "required": ["code", "message"], "properties": { "code": { "type": "string", "enum": ["VALIDATION_ERROR", "BAD_REQUEST", "NOT_FOUND", "CONFLICT", "UNAUTHORIZED", "FORBIDDEN", "INTERNAL_ERROR"] }, "message": { "type": "string" }, "details": { "type": "object", "nullable": true } } } } },
+      "RoomSetup": { "type": "object", "required": ["name", "participantName", "hostMode"], "properties": { "name": { "type": "string", "minLength": 2, "maxLength": 80 }, "participantName": { "type": "string", "minLength": 2, "maxLength": 48 }, "hostMode": { "type": "string", "enum": ["camera", "screen"] } } },
+      "MessageInput": { "type": "object", "required": ["text"], "properties": { "text": { "type": "string", "minLength": 1, "maxLength": 1000 } } },
+      "SignalInput": { "type": "object", "required": ["toUid", "type", "payload"], "properties": { "toUid": { "type": "string" }, "type": { "type": "string", "enum": ["offer", "answer", "candidate"] }, "payload": { "type": "object", "additionalProperties": true } } }
+    }
+  },
+  "paths": {
+    "/health": { "get": { "operationId": "health", "summary": "Check Firestore health", "responses": { "200": { "description": "Healthy" }, "503": { "description": "Unhealthy" } } } },
+    "/openapi": { "get": { "operationId": "getOpenApi", "summary": "Return this API contract", "responses": { "200": { "description": "OpenAPI document" } } } },
+    "/auth/register": { "post": { "operationId": "register", "summary": "Create a Firebase email/password account", "responses": { "201": { "description": "Account created" }, "409": { "description": "Email already registered" } } } },
+    "/auth/login": { "post": { "operationId": "login", "summary": "Sign in to a Firebase account", "responses": { "200": { "description": "Custom Firebase token" }, "401": { "description": "Invalid credentials" } } } },
+    "/auth/me": { "get": { "operationId": "getCurrentUser", "security": [{ "firebaseBearer": [] }], "responses": { "200": { "description": "Current user" }, "401": { "description": "Invalid session" } } } },
+    "/rooms": { "post": { "operationId": "createRoom", "security": [{ "firebaseBearer": [] }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RoomSetup" } } } }, "responses": { "201": { "description": "Room created" }, "422": { "description": "Invalid request" } } } },
+    "/rooms/{code}": { "get": { "operationId": "getRoom", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Room snapshot" }, "404": { "description": "Room not found or membership required" } } } },
+    "/rooms/{code}/join": { "post": { "operationId": "joinRoom", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Joined room" }, "404": { "description": "Room not found" } } } },
+    "/rooms/{code}/messages": { "post": { "operationId": "sendMessage", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/MessageInput" } } } }, "responses": { "201": { "description": "Message created" } } } },
+    "/rooms/{code}/reactions": { "post": { "operationId": "sendReaction", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "responses": { "201": { "description": "Reaction created" } } } },
+    "/rooms/{code}/signals": {
+      "get": { "operationId": "getSignals", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }, { "in": "query", "name": "since", "required": false, "schema": { "type": "string", "format": "date-time" } }], "responses": { "200": { "description": "Pending WebRTC signals" } } },
+      "post": { "operationId": "sendSignal", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/SignalInput" } } } }, "responses": { "201": { "description": "Signal created" } } }
+    },
+    "/rooms/{code}/participants/{uid}": { "patch": { "operationId": "updateParticipant", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }, { "in": "path", "name": "uid", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Participant updated" } } } },
+      "/rooms/{code}/presence": { "post": { "operationId": "heartbeat", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Presence recorded" } } } },
+      "/rooms/{code}/leave": { "post": { "operationId": "leaveRoom", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Participant marked offline" } } } },
+    "/rooms/{code}/end": { "post": { "operationId": "endRoom", "security": [{ "firebaseBearer": [] }], "parameters": [{ "in": "path", "name": "code", "required": true, "schema": { "type": "string" } }], "responses": { "200": { "description": "Broadcast ended" }, "403": { "description": "Host access required" } } }
+  }
+}
+}
