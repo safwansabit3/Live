@@ -52,7 +52,7 @@ All room routes require a verified Firebase ID token. Signaling requests are sco
 - Database: Cloud Firestore; local Auth + Firestore emulators configured by `firebase.json`, `firestore.rules`, and `firestore.indexes.json`.
 - Collections: `rooms/{code}`, `rooms/{code}/participants/{uid}`, `rooms/{code}/messages/{messageId}`, `rooms/{code}/reactions/{reactionId}`, `rooms/{code}/signals/{signalId}`. User identities live in Firebase Authentication.
 - Migration tool/directory: not applicable (document database; evolve documents additively and deploy Firestore rules/indexes). **Create NO seed data.**
-- Env: `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`; local-only `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`, `NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST`. Production Admin SDK uses ADC/workload identity; emulator endpoints are disabled outside `NODE_ENV=development`.
+- Env: `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIRESTORE_EMULATOR_HOST`, `FIREBASE_AUTH_EMULATOR_HOST`. Browser configuration is maintained in `lib/firebase/client.ts`. Production Admin SDK uses ADC/workload identity; emulator endpoints are disabled outside `NODE_ENV=development`.
 
 ## Shared contracts
 - Location/import alias: `lib/contracts/types.ts`, `lib/contracts/schemas.ts`; TypeScript alias `@/*` maps to repository root (`@/lib/contracts/types`).

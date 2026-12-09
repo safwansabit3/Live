@@ -14,7 +14,7 @@ The browser signs in anonymously on first visit. Account creation and login use 
 ## Firebase setup
 
 - Configure Firebase Authentication with Anonymous and Email/Password providers.
-- Create a Firebase project and register a web app. Put its public web configuration in `NEXT_PUBLIC_FIREBASE_*` and `FIREBASE_API_KEY`.
+- Create a Firebase project and register a web app. Browser configuration is maintained in `lib/firebase/client.ts`; server-side password sign-in uses `FIREBASE_API_KEY`.
 - Local server-side Firebase Admin access uses the emulators in `NODE_ENV=development`; hosted environments use Application Default Credentials / workload identity and `FIREBASE_PROJECT_ID`.
 - Firestore rules deny direct browser access. Application data is read and written only through authenticated API handlers.
 - Firestore document collections: `rooms/{code}`, `rooms/{code}/participants/{uid}`, `rooms/{code}/messages/{messageId}`, `rooms/{code}/reactions/{reactionId}`, and `rooms/{code}/signals/{signalId}`. There are no relational migrations or seed scripts; schema changes are additive document evolution. Do not seed production data.

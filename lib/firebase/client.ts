@@ -6,18 +6,18 @@ import { connectAuthEmulator, getAuth } from 'firebase/auth';
 let emulatorConnected = false;
 
 export function firebaseAuth() {
-  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-  const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
-  const authDomain = process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN;
-  const appId = process.env.NEXT_PUBLIC_FIREBASE_APP_ID;
-  if (!apiKey || !projectId || !authDomain || !appId) {
-    throw new Error('Firebase web configuration is incomplete. Set the NEXT_PUBLIC_FIREBASE_* values.');
-  }
+  const app = getApps().length
+    ? getApp()
+    : initializeApp({
+        apiKey: 'AIzaSyD1TQNpblh4zxhoJU7oU10yx6dFfFFLg4I',
+        authDomain: 'synoviolive.firebaseapp.com',
+        projectId: 'synoviolive',
+        appId: '1:319948448930:web:5bd026219c055bef2c23fb',
+      });
 
-  const app = getApps().length ? getApp() : initializeApp({ apiKey, projectId, authDomain, appId });
   const auth = getAuth(app);
-  if (process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST && !emulatorConnected) {
-    connectAuthEmulator(auth, `http://${process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST}`, { disableWarnings: true });
+  if (process.env.NODE_ENV === 'development' && !emulatorConnected) {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
     emulatorConnected = true;
   }
   return auth;
