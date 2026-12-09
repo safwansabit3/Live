@@ -73,7 +73,7 @@ async function currentAuthUser() {
   const auth = firebaseAuth();
   await auth.authStateReady();
   if (!auth.currentUser) await signInAnonymously(auth);
-  if (!auth.currentUser) throw new Error('Firebase Authentication did not return a user.');
+  if (!auth.currentUser) throw new Error('Sign-in could not be completed. Please try again.');
   return { auth, user: auth.currentUser };
 }
 

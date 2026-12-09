@@ -26,6 +26,19 @@ export async function POST(request: Request) {
     const customToken = await auth.createCustomToken(verified.uid);
     return NextResponse.json({ customToken, user: { uid: result.localId, displayName: result.displayName || result.email.split('@')[0], email: result.email } });
   } catch (error) {
+    if (error instanceof AppError) return jsonError(error);
+    if (error instanceof TypeError) {
+      return jsonError(new AppError(503, 'INTERNAL_ERROR', 'Sign-in services are temporarily unavailable. Please try again shortly.'));
+    }
+    if (typeof error === 'object' && error !== null && 'code' in error) {
+      const code = String(error.code);
+      if (code.includes('auth/user-not-found') || code.includes('auth/wrong-password') || code.includes('auth/invalid-credential')) {
+        return jsonError(new AppError(401, 'UNAUTHORIZED', 'Email or password is incorrect.'));
+      }
+      if (code.includes('unavailable') || code.includes('ECONNREFUSED')) {
+        return jsonError(new AppError(503, 'INTERNAL_ERROR', 'Sign-in services are temporarily unavailable. Please try again shortly.'));
+      }
+    }
     return jsonError(error);
   }
 }
